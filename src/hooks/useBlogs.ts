@@ -1,0 +1,26 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchBlogs, fetchBlogById, createBlog } from "../api/blogs";
+import type { CreateBlogInput } from "../types/blog";
+
+export const useBlogs = () =>
+    useQuery({
+        queryKey: ["blogs"],
+        queryFn: fetchBlogs,
+    });
+
+export const useBlog = (id: string | null) =>
+    useQuery({
+        queryKey: ["blog", id],
+        queryFn: () => fetchBlogById(id!),
+        enabled: !!id,
+    });
+
+export const useCreateBlog = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (blog: CreateBlogInput) => createBlog(blog),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["blogs"] });
+        },
+    });
+};
